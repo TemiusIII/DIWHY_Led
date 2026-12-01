@@ -1,5 +1,10 @@
 # DIWHY_Led
 
+# Archiving
+
+Thanks for journey, but i am migrating to other platform because i don't like GitHub because I don’t agree with its ideals or vision—especially its AI-driven direction.
+This repository is now archived and is no longer maintained on this platform
+
 ## English description is lower!
 
 # чуть впадлу сейчас менять README вот как заливать через platformio код
