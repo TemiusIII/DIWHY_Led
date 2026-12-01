@@ -1,57 +1,47 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-layout="grid" data-fx="2">
 <head>
     <meta charset="UTF-8">
-    <title>{{ title if title else "DIWHY LED Controller" }}</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <!-- <script src="{{ url_for('static', filename='script.js') }}" defer></script> Moved script to external file with defer -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1a0526">
+    <title>{{ title if title else "DIWHY LED" }}</title>
+    <!-- Pick the layout before the first paint (short screen -> swipeable cards).
+         Force it with ?layout=pager or ?layout=grid -->
+    <script>
+        (function () {
+            var forced = new URLSearchParams(location.search).get('layout');
+            var short = matchMedia('(max-height: 520px)').matches;
+            document.documentElement.dataset.layout =
+                (forced === 'pager' || forced === 'grid') ? forced : (short ? 'pager' : 'grid');
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ static_v('style.css') }}">
 </head>
 <body>
-    <div id="sakura-container"></div>
-    <div class="page-container">
-        <header class="header">
-            <h1 class="neon-title">DIWHY LED Controller</h1>
-        </header>
-        <nav class="tabs-nav">
-            <button class="tab-btn active" onclick="showSection('led-mode')">LED Mode</button>
-            <button class="tab-btn" onclick="showSection('color')">Color</button>
-            <button class="tab-btn" onclick="showSection('speed')">Speed</button>
-            <button class="tab-btn" onclick="showSection('brightness')">Brightness</button>
-            <button class="tab-btn" onclick="showSection('ripple')">Ripple</button>
-            <!-- <button class="tab-btn" onclick="showSection('hsv')">HSV</button> -->
-        </nav>
-        <main class="main-content">
-            {% block content %}{% endblock %}
-        </main>
-        <footer class="footer">
-            <p>DIWHY LED Controller © 2025</p>
-            <!-- <button id="toggle-animation" aria-label="Toggle Animation">Disable Animation</button> -->
-        </footer>
-    </div>
-    <div id="anime-woman" class="anime-woman"></div> <!-- Anime woman container -->
-    <script>
-                // Anime Woman Animation Toggle
-        const animeWoman = document.getElementById('anime-woman');
-        // const toggleButton = document.getElementById('toggle-animation');
-        let isAnimationEnabled = true;
+    <div id="sakura" aria-hidden="true"></div>
+    <div id="anime-woman" class="anime-woman" aria-hidden="true"></div>
 
-        // if (toggleButton) { // Check if toggleButton exists
-        //     toggleButton.addEventListener('click', () => {
-        //         if (isAnimationEnabled) {
-        //             animeWoman.style.animation = 'none';
-        //             toggleButton.textContent = 'Enable Animation';
-        //             alert("ON");
-        //         } else {
-        //             animeWoman.style.animation = 'jump 2s ease-in-out infinite';
-        //             toggleButton.textContent = 'Disable Animation';
-        //             alert("off");
-        //         }
-        //         isAnimationEnabled = !isAnimationEnabled;
-        //     });
-        // } else {
-        //     console.error('Toggle button not found!');
-        // }
-    </script>
+    <header class="header">
+        <h1 class="neon-title">DIWHY LED</h1>
+    </header>
+
+    <main class="pager" id="pager" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <nav class="dots" id="dots" aria-label="Разделы"></nav>
+
+    <footer class="statusbar">
+        <span class="status" id="status" title="">
+            <span class="pulse" id="pulse" data-state="idle"></span>
+            <span id="status-text">…</span>
+        </span>
+        <button type="button" id="fx-btn" title="Анимации: авто / макс / лайт / выкл">FX</button>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="application/json" id="boot">{{ boot|tojson }}</script>
+    <script src="{{ static_v('app.js') }}" defer></script>
 </body>
 </html>
